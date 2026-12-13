@@ -28,18 +28,18 @@ def page_context():
     """The page's fixed parts. Everything that depends on the visitor's choices is
     filled in by the scripts from data.json."""
     focus_name = country_name(FOCUS)
-    url = "https://frontpagejews.com/"
+    url = "https://worldnewsgap.com/"
     return {
         # Two names on purpose. The browser tab and link previews show the
         # domain beside this one, so it reads as a name rather than repeat it.
-        "title": "Front Page Jews",
+        "title": "World News Gap",
         # The page itself and its preview image carry no address of their own,
         # so this one is the address, and screenshots of the page carry it.
-        "site_name": "FrontPageJews.com",
+        "site_name": "WorldNewsGap.com",
         "url": url,
         # Link previews need the image's full address.
         "preview_image_url": url.rstrip("/") + static("frontpagejews/og-image.png"),
-        "subtitle": f"Measuring {focus_name}'s share of the news against real-world data",
+        "subtitle": "Measuring America's foreign coverage against real-world data",
         "focus_name": focus_name,
         "claude_prompt": CLAUDE_PROMPT,
         "module_scripts": module_scripts(),

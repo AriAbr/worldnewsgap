@@ -95,7 +95,7 @@ jobs:
           git pull --quiet --rebase
           git push
 
-      # The NYT's counts, from its own APIs (see frontpagejews/nyt.py), from the
+      # The NYT's counts, from its own APIs (see worldnewsgap/nyt.py), from the
       # same first day to the end of 2026 (nyt.LAST_DAY), when the NYT's APIs
       # shut down; nothing to fetch after that. Normally just yesterday, about 15
       # of the 500 calls a day the key allows. The site doesn't show them, so a

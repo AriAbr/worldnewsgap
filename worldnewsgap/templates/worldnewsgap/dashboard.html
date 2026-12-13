@@ -1,0 +1,316 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ subtitle }}" />
+    <link rel="canonical" href="{{ url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ url }}" />
+    <meta property="og:title" content="{{ title }}" />
+    <meta property="og:description" content="{{ subtitle }}" />
+    {# og-image.png is drawn from og-image.svg by Chrome, which sets the text in Noto Sans. In the static folder: google-chrome --headless --hide-scrollbars --window-size=1200,800 --screenshot=og-image.png og-image.svg && convert og-image.png -crop 1200x630+0+0 +repage og-image.png (the window is taller than the image, since the browser's frame takes some of it). #}
+    <meta property="og:image" content="{{ preview_image_url }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ site_name }}: {{ subtitle }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon"
+          href="{% static 'worldnewsgap/favicon.svg' %}"
+          type="image/svg+xml" />
+    <link rel="icon"
+          href="{% static 'worldnewsgap/favicon-32.png' %}"
+          sizes="32x32" />
+    {# Google's results only take a PNG favicon that's a multiple of 48px square. #}
+    <link rel="icon"
+          href="{% static 'worldnewsgap/favicon-96.png' %}"
+          sizes="96x96" />
+    <link rel="apple-touch-icon"
+          href="{% static 'worldnewsgap/apple-touch-icon.png' %}" />
+    <link rel="stylesheet" href="{% static 'worldnewsgap/dashboard.css' %}" />
+    {# The data and the scripts, fetched at once. Without these the browser finds each script only once the one that imports it has arrived, and the data only once they've all run. #}
+    <link rel="preload" href="data.json" as="fetch" crossorigin />
+    {% for script in module_scripts %}
+      <link rel="modulepreload" href="{% static script %}" />
+    {% endfor %}
+    {% if sentry_dsn %}
+      {# Reports the page's errors to Sentry. Before the page's own scripts, so it catches theirs. Where an ad blocker stops it loading, the page runs without it. #}
+      <script src="https://browser.sentry-cdn.com/11.4.0/bundle.min.js"
+              integrity="sha384-yR8WDlaM5tdf6UYPdUkCyZhW0OUuGNnKT8haW281Se9cj9eZP3z+iKwFvivogWnz"
+              crossorigin="anonymous"></script>
+      <script>window.Sentry?.init({ dsn: "{{ sentry_dsn }}" });</script>
+    {% endif %}
+    {% if ga_measurement_id %}
+      <script async
+              src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+      <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "{{ ga_measurement_id }}");
+      </script>
+    {% endif %}
+    {# Noto Sans for the page, and Source Serif for the About and Methodology sections. Loaded rather than left to the system, so every device shows the same. #}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" />
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <div class="title-row">
+          <h1>
+            <img class="logo"
+                 src="{% static 'worldnewsgap/favicon.svg' %}"
+                 width="25"
+                 height="25"
+                 alt="" />
+            {{ site_name }}
+          </h1>
+          <p class="subtitle">{{ subtitle }}</p>
+          <p class="byline">
+            A project by <a href="https://ariabramowitz.me/" target="_blank" rel="noopener">Ari Abramowitz</a> · <a href="#about">How this works</a>
+            {# Opens the dialog below (see claude.js). #}
+            <span class="claude-item">
+              <span class="separator">·</span>
+              <button type="button" class="claude-link" id="claude-link">
+                Analyze with
+                {% include "worldnewsgap/claude_logo.svg" %}
+              </button>
+            </span>
+          </p>
+        </div>
+        <div class="controls">
+          {# The countries in color in the gaps by year: a button showing them, that opens a panel to pick them in. gaps-dots-chart.js fills in both. #}
+          <div class="countries-control">
+            <span class="heading" id="countries-heading">Coverage of</span>
+            <div class="countries-dropdown">
+              <button type="button"
+                      id="countries-toggle"
+                      aria-expanded="false"
+                      aria-controls="gaps-dots-countries"
+                      aria-describedby="countries-heading"></button>
+              <div id="gaps-dots-countries" hidden></div>
+            </div>
+          </div>
+          <form method="get" id="outlet-form">
+            <span class="heading" id="outlets-heading">in</span>
+            {# A button that opens the checkboxes. It starts with the default, every outlet, so it has its height before the script fills in the outlets chosen. #}
+            <div class="outlets-dropdown">
+              <button type="button"
+                      id="outlets-toggle"
+                      aria-expanded="false"
+                      aria-controls="outlet-list"
+                      aria-describedby="outlets-heading">All {{ outlets|length }} outlets</button>
+              <div class="outlets" id="outlet-list" hidden>
+                {% for slug, name in outlets.items %}
+                  <label>
+                    <input type="checkbox" name="outlet" value="{{ slug }}" />
+                    {{ name }}
+                  </label>
+                {% endfor %}
+                <button type="button" class="done">Done</button>
+              </div>
+            </div>
+          </form>
+          <div>
+            <span class="heading" id="benchmark-heading">vs</span>
+            {# A button that opens a link per benchmark, each with a line on what it is. The script fills both in. #}
+            <div class="benchmark-dropdown">
+              <button type="button"
+                      id="benchmark-toggle"
+                      aria-expanded="false"
+                      aria-controls="benchmark-list"
+                      aria-describedby="benchmark-heading"></button>
+              <ul id="benchmark-list" hidden>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+      {# In place of the masthead once it scrolls away, so what's compared stays in view beside every chart, and in screenshots of it. The script fills in the summary. #}
+      <div class="summary-bar" id="summary-bar">
+        <div class="title-row">
+          <strong>
+            <img class="logo"
+                 src="{% static 'worldnewsgap/favicon.svg' %}"
+                 width="15"
+                 height="15"
+                 alt="" />
+            {{ site_name }}
+          </strong>
+          <a href="#">Change</a>
+        </div>
+        <div id="summary"></div>
+      </div>
+      {# Holds its space while the data first loads, so what's below doesn't jump down when the chart's drawn. #}
+      <div id="charts" class="loading">
+        {# Each year's gaps, side by side, drawn by gaps-dots-chart.js. The heading is for screen readers. #}
+        <section id="gaps-by-year-section">
+          <h2>
+            Gap by year: coverage vs <span class="benchmark-noun"></span>
+          </h2>
+          {# One card: what one dot says in words, the chart, and under it, that dot up close. #}
+          <div id="gaps-dots-card">
+            {# What a dot says in words, with room kept for the longest (see reserveSentenceRoom). #}
+            <div id="gaps-dots-sentence"></div>
+            <div class="scatter-row">
+              {# The y-axis, copied here by the script, beside the plot, which scrolls sideways on a phone. #}
+              <canvas class="pinned-axis" id="gaps-dots-y-axis" aria-hidden="true"></canvas>
+              <div class="scroll" id="gaps-dots-scroll">
+                <div class="chart gaps-dots">
+                  <canvas id="gaps-dots-chart"></canvas>
+                </div>
+              </div>
+            </div>
+            {# Under the chart, its buttons: zooming, and going to the dots beside the panel's. #}
+            <div id="gaps-dots-panel">
+              <button type="button" class="step-button" id="gaps-dots-zoom" hidden></button>
+            </div>
+            {# While the data loads, if it takes a moment (see dashboard.css). #}
+            <div class="spinner" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+      <div class="load-failed" id="load-failed" role="alert" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2.5L18 17H2z" />
+          <path d="M10 8v4M10 14.5v.01" />
+        </svg>
+        <div>
+          <strong>Couldn't load the data.</strong>
+          Check your connection and <a href="">reload the page</a>.
+        </div>
+      </div>
+      <div class="empty" id="no-data" hidden>
+        No data cached yet. Run <code>python manage.py fetch_gdelt</code>.
+      </div>
+      <section class="about" id="about">
+        <h2>About</h2>
+        <figure class="epigraph">
+          <blockquote>
+            <p>
+              Simple equally weighted formulas based on existing statistics or on common sense are often very good predictors of significant outcomes.
+            </p>
+          </blockquote>
+          <figcaption>
+            — Daniel Kahneman, <cite>Thinking, Fast and Slow</cite>
+          </figcaption>
+        </figure>
+        <p class="lede">
+          Front Page Jews aims to quantify whether and to what degree Israel is over-represented in major US news outlets relative to its real-world significance, as measured by a blunt score based on its population, GDP and recent conflict-related deaths. For comparison, the same formula is applied across all countries. Each metric can also be viewed on its own.
+        </p>
+        <p class="lede">
+          This formula is not meant to be perfect. There are many factors it does not account for that may justify more or less coverage relative to a country's benchmark. What it does offer is a shared baseline: it moves the conversation from "What is different about Israel?" to "Here is the gap. Do those factors account for it?"
+        </p>
+        <p class="lede">
+          This site presents the data. It does not try to explain it. But when a country's share of news coverage significantly deviates from its benchmark, it is worth asking why.
+        </p>
+      </section>
+      <section class="methodology" id="methodology">
+        <h2>Methodology</h2>
+        <p>
+          The US is left out of every metric: all of the outlets are American, so their domestic coverage would skew the results.
+        </p>
+        <p>
+          Coverage data comes from the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT Project</a>, and the outlets were selected based on how much data GDELT has for them. GDELT's record has a few gaps, most notably a complete outage from June 15 to July 1, 2025.
+        </p>
+        <h3>Definitions</h3>
+        <dl>
+          <dt id="israel">Israel</dt>
+          <dd>
+            Includes the West Bank and Gaza across all metrics. The site's data sources categorize these areas differently, so combining them keeps the comparison consistent. This is not intended as a statement about borders or sovereignty.
+          </dd>
+          <dt id="share-of-coverage">Share of coverage</dt>
+          <dd>
+            <p>
+              Each article counts once per country mentioned toward its outlet's total "country mentions". An outlet's share of coverage for a country is the number of mentions for that country, divided by the outlet's total mentions.
+            </p>
+            <p>
+              For example, if one article mentions Israel, Jordan and Iran, and another mentions only China, that would be four total country mentions, and each of the four countries would have a 25% share of coverage.
+            </p>
+            <p>When multiple outlets are selected, the site shows the average share of coverage across all of them.</p>
+          </dd>
+          <dt id="combined-countries">Combined countries</dt>
+          <dd>
+            <p>
+              In a year where each of two countries' coverage mentions the other at least half the time, those countries are combined across all metrics.
+            </p>
+            <p>
+              For example, if 4 articles mention Spain, 5 mention France, and 3 mention both, Spain and France are combined, since 3/4 and 3/5 are both at least 1/2.
+            </p>
+            <p>
+              Since an article mentioning both now counts once toward the total country mentions, the overall count decreases, causing every other country's share to rise accordingly.
+            </p>
+          </dd>
+          <dt id="composite-score">Composite score</dt>
+          <dd>
+            The equally weighted average of a country's shares of the total population, GDP and conflict deaths, as a percentage.
+          </dd>
+          <dt id="population-and-gdp">Population and GDP</dt>
+          <dd>
+            The World Bank's <a href="https://data.worldbank.org/indicator/SP.POP.TOTL"
+    target="_blank"
+    rel="noopener">population</a> and <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD"
+    target="_blank"
+    rel="noopener">GDP</a> figures for the period shown, or its latest if it has none that recent.
+          </dd>
+          <dt id="conflict-deaths">Conflict deaths</dt>
+          <dd>
+            The sum over the 12 months shown, as counted by the <a href="https://ucdp.uu.se/" target="_blank" rel="noopener">Uppsala Conflict Data Program</a> (UCDP), or UCDP's latest 12 months where it does not have recent enough data. The latest months come from UCDP's monthly releases, which it checks and revises later.
+          </dd>
+        </dl>
+      </section>
+      <section class="signup" id="signup">
+        {% include "worldnewsgap/signup_form.html" %}
+      </section>
+      <footer>
+        <a href="mailto:ari.abramowitz1@gmail.com">ari.abramowitz1@gmail.com</a>
+        · <a href="https://github.com/AriAbr/frontpagejews"
+    target="_blank"
+    rel="noopener">Source on GitHub</a>
+        {# The script fills in how long ago and shows it, once the data has loaded. #}
+        <span id="last-fetched" hidden>· Data updated <time id="last-fetched-time"></time></span>
+      </footer>
+      {# Slides up once, after the visitor scrolls half a screen (see signup.js). #}
+      <aside class="floating-card signup signup-card" id="signup-card" hidden>
+        <button type="button" class="close" aria-label="Close">×</button>
+        {% include "worldnewsgap/signup_form.html" %}
+      </aside>
+      {# Shown when Brevo sends someone back here after they confirm by email (see signup.js). #}
+      <aside class="floating-card subscribed-notice"
+             id="subscribed-notice"
+             role="status"
+             hidden>
+        <button type="button" class="close" aria-label="Close">×</button>
+        <h2>You're on the list</h2>
+        <p>Thanks for signing up.</p>
+      </aside>
+      {# A prompt to copy into a new Claude chat, rather than a link that fills it in: claude.ai warns about prompts that arrive in links, and here the visitor sees exactly what Claude is asked. #}
+      <dialog class="claude-dialog"
+              id="claude-dialog"
+              aria-labelledby="claude-heading">
+        <button type="button" class="close" aria-label="Close">×</button>
+        <h2 id="claude-heading">Copy, then paste to Claude</h2>
+        <p class="claude-prompt" id="claude-prompt">{{ claude_prompt }}</p>
+        {# Copy first, then open: Open Claude stays off until the prompt's copied (see claude.js). Copy is focused on opening, rather than the close button, the first in the dialog. #}
+        <div class="claude-actions">
+          <button type="button" class="step" id="claude-copy" autofocus>Copy prompt</button>
+          <button type="button" class="step" id="claude-open" disabled>
+            Open
+            {% include "worldnewsgap/claude_logo.svg" %}
+          </button>
+        </div>
+      </dialog>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script type="module" src="{% static 'worldnewsgap/page.js' %}"></script>
+    <script type="module" src="{% static 'worldnewsgap/signup.js' %}"></script>
+    <script type="module" src="{% static 'worldnewsgap/claude.js' %}"></script>
+  </body>
+</html>

@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test frontpagejews/tests/js/"
+    "test": "node --test worldnewsgap/tests/js/"
   }
 }

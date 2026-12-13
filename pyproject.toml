@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "frontpagejews"
+name = "worldnewsgap"
 version = "0.1.0"
 description = "Tracks how often each country is mentioned by major news outlets"
 authors = ["Ari Abramowitz <ari.abramowitz1@gmail.com>"]

@@ -37,13 +37,13 @@ countries and benchmark in the browser (`choices.js` and `chart-data.js`, tested
 ## Layout
 
 The Django *project* package is `app/` (settings, urls, wsgi, asgi). Domain apps
-are siblings at the repo root -- currently just `frontpagejews/`. This mirrors
+are siblings at the repo root -- currently just `worldnewsgap/`. This mirrors
 the eznashdb repo, where the domain app is named after the product.
 
 ### One domain app, on purpose
 
 Mention counts, composite scores, and the real-world benchmark data (population,
-GDP, conflict deaths, market moves) all live in `frontpagejews/`. They are one
+GDP, conflict deaths, market moves) all live in `worldnewsgap/`. They are one
 domain: they join against each other on nearly every query and surface in the
 same interface. Do not split them into `mentions/`, `scores/`, `benchmarks/`.
 
@@ -69,7 +69,7 @@ The cost is asymmetric, which is why this is the default:
   `SeparateDatabaseAndState` surgery, a cross-app edge in the migration graph,
   and table renames.
 
-So grow modules freely inside `frontpagejews/` and leave app boundaries alone.
+So grow modules freely inside `worldnewsgap/` and leave app boundaries alone.
 
 Avoid app names that shadow installed packages, since the project root is on
 `sys.path`. `coverage/` would be the natural name for this domain and is exactly

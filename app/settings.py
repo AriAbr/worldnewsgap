@@ -20,17 +20,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # A checkout of the data branch, so the repo alone holds everything the site shows.
 DATA_DIR = BASE_DIR / "var" / "data"
-# Daily summaries of GDELT's bulk files; see frontpagejews/gdelt.py.
+# Daily summaries of GDELT's bulk files; see worldnewsgap/gdelt.py.
 GDELT_CACHE_DIR = DATA_DIR / "gdelt"
 BENCHMARK_CACHE_DIR = DATA_DIR / "benchmarks"
-# Daily summaries of the NYT's articles; see frontpagejews/nyt.py.
+# Daily summaries of the NYT's articles; see worldnewsgap/nyt.py.
 NYT_CACHE_DIR = DATA_DIR / "nyt"
 # A day read in full from Search, while it's being read; see
-# frontpagejews/nyt_full_search.py. Not on the data branch.
+# worldnewsgap/nyt_full_search.py. Not on the data branch.
 NYT_FULL_SEARCH_DIR = BASE_DIR / "var" / "nyt-full-search"
 NYT_API_KEY = os.getenv("NYT_API_KEY", "")
 # A GeoNames account, with its free web services turned on, for the places NYT
-# tags don't give a country for; see frontpagejews/gazetteer.py.
+# tags don't give a country for; see worldnewsgap/gazetteer.py.
 GEONAMES_USERNAME = os.getenv("GEONAMES_USERNAME", "")
 
 # Google Analytics. Set only for the live site, so local visits aren't counted.
@@ -61,7 +61,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "frontpagejews",
+    "worldnewsgap",
     "users",
 ]
 

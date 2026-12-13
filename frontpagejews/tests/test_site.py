@@ -369,7 +369,7 @@ def describe_build_site():
         call_command("build_site", out=out, stdout=io.StringIO())
 
         assert (out / "favicon.ico").exists()
-        assert "Sitemap: https://frontpagejews.com/sitemap.xml" in (out / "robots.txt").read_text()
+        assert "Sitemap: https://worldnewsgap.com/sitemap.xml" in (out / "robots.txt").read_text()
         sitemap = (out / "sitemap.xml").read_text()
-        assert "<loc>https://frontpagejews.com/</loc>" in sitemap
+        assert "<loc>https://worldnewsgap.com/</loc>" in sitemap
         assert "<lastmod>2026-09-22</lastmod>" in sitemap

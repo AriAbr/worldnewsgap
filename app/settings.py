@@ -1,5 +1,5 @@
 """
-Django settings for the frontpagejews project.
+Django settings for the worldnewsgap project.
 
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/

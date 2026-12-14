@@ -38,7 +38,7 @@ from worldnewsgap.pacing import Pacer
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php"
 GEONAMES_URL = "https://secure.geonames.org/"
 # Wikidata asks for a user agent that says who's calling.
-HEADERS = {"User-Agent": "frontpagejews (https://github.com/AriAbr/frontpagejews)"}
+HEADERS = {"User-Agent": "worldnewsgap (https://github.com/AriAbr/worldnewsgap)"}
 # Wikidata asks for one call at a time, not too fast.
 SECONDS_BETWEEN_CALLS = 1
 # Seconds to wait before each new try at a call that failed.

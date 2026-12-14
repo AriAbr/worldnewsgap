@@ -11,8 +11,8 @@
     <circle cx="22.5" cy="22.5" r="3.75" fill="#d97706"/>
   </svg>
   <g font-family="Noto Sans, system-ui, sans-serif">
-    <text x="383" y="290" font-size="72" font-weight="700" fill="#f5f5f4">FrontPageJews.com</text>
-    <text x="385" y="362" font-size="38" fill="#a8a29e">Measuring Israel's share of the news</text>
+    <text x="383" y="290" font-size="72" font-weight="700" fill="#f5f5f4">WorldNewsGap.com</text>
+    <text x="385" y="362" font-size="38" fill="#a8a29e">Measuring America's foreign coverage</text>
     <text x="385" y="414" font-size="38" fill="#a8a29e">against real-world data</text>
   </g>
 </svg>

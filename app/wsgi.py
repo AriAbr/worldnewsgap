@@ -1,5 +1,5 @@
 """
-WSGI config for the frontpagejews project.
+WSGI config for the worldnewsgap project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

@@ -19,8 +19,8 @@ from worldnewsgap.site_data import FOCUS, country_sets_data, periods, site_data
 # For visitors to paste into a new Claude chat (see claude.js). It only
 # connects Claude to the data, so the visitor steers the conversation.
 CLAUDE_PROMPT = (
-    "I'd like to explore the data behind frontpagejews.com. Load it from the data branch "
-    "at github.com/AriAbr/frontpagejews, then let's discuss."
+    "I'd like to explore the data behind worldnewsgap.com. Load it from the data branch "
+    "at github.com/AriAbr/worldnewsgap, then let's discuss."
 )
 
 

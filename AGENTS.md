@@ -1,4 +1,4 @@
-# frontpagejews
+# worldnewsgap
 
 Tracks how often each country is mentioned in the output of major news outlets,
 so the counts can later be compared against real-world event data (population,

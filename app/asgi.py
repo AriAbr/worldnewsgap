@@ -1,5 +1,5 @@
 """
-ASGI config for the frontpagejews project.
+ASGI config for the worldnewsgap project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 

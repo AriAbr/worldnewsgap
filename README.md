@@ -20,6 +20,10 @@ a folder per year: `gdelt/2024/2024-03-01.json`.
 finished day since 2015-02-19, `nyt/2024/2024-03-01.json`. Only the counts are
 kept; nothing the NYT's APIs return is stored.
 
+The NYT is shutting down its developer APIs, so its days stop at 2026-12-31
+(`nyt.LAST_DAY`): nothing after that will be added. The site no longer shows
+the NYT. Its days stay here as a record.
+
 `benchmarks/` holds the population, GDP and conflict-deaths figures the site
 compares against, as `manage.py fetch_benchmarks` last fetched them. The
 Fetch data workflow refetches them on every run and pushes any change.

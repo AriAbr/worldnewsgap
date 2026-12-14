@@ -1,8 +1,9 @@
-# frontpagejews data
+# worldnewsgap data
 
-Everything the site shows, as the deploy last fetched it. This branch holds data
-only and shares no history with `main`. The deploy checks it out at `var/data`,
-fetches anything missing and pushes it back, so it stays complete by itself. To
+Everything the site shows, as the Fetch data workflow last fetched it. This
+branch holds data only and shares no history with `main`. The Fetch data
+workflow (`fetch_data.yml` on `main`) checks it out at `var/data`, fetches
+anything missing and pushes it back, so it stays complete by itself. To
 get it locally, from the main checkout:
 
 ```bash
@@ -21,4 +22,4 @@ kept; nothing the NYT's APIs return is stored.
 
 `benchmarks/` holds the population, GDP and conflict-deaths figures the site
 compares against, as `manage.py fetch_benchmarks` last fetched them. The
-deploy refetches them on every run and pushes any change.
+Fetch data workflow refetches them on every run and pushes any change.

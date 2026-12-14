@@ -1,10 +1,10 @@
 # worldnewsgap data
 
-Everything the site shows, as the Fetch data workflow last fetched it. This
-branch holds data only and shares no history with `main`. The Fetch data
-workflow (`fetch_data.yml` on `main`) checks it out at `var/data`, fetches
-anything missing and pushes it back, so it stays complete by itself. To
-get it locally, from the main checkout:
+Everything the site shows, plus the NYT's days it no longer shows, as the
+Fetch data workflow last fetched it. This branch holds data only and shares no
+history with `main`. The Fetch data workflow (`fetch_data.yml` on `main`)
+checks it out at `var/data`, fetches anything missing and pushes it back, so
+it stays complete by itself. To get it locally, from the main checkout:
 
 ```bash
 git fetch origin data

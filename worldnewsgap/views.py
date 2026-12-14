@@ -29,6 +29,9 @@ def page_context():
     filled in by the scripts from data.json."""
     focus_name = country_name(FOCUS)
     url = "https://worldnewsgap.com/"
+    subtitle = "Measuring America's foreign coverage against real-world data"
+    # On the page, with non-breaking hyphens, so "real-world" never splits across lines.
+    subtitle_on_page = subtitle.replace("-", "\u2011")
     return {
         # Two names on purpose. The browser tab and link previews show the
         # domain beside this one, so it reads as a name rather than repeat it.
@@ -39,7 +42,8 @@ def page_context():
         "url": url,
         # Link previews need the image's full address.
         "preview_image_url": url.rstrip("/") + static("worldnewsgap/og-image.png"),
-        "subtitle": "Measuring America's foreign coverage against real-world data",
+        "subtitle": subtitle,
+        "subtitle_on_page": subtitle_on_page,
         "focus_name": focus_name,
         "claude_prompt": CLAUDE_PROMPT,
         "module_scripts": module_scripts(),

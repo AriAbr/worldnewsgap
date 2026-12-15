@@ -65,12 +65,13 @@ import { membersOf } from "./chart-data.js";
 // The coverage or benchmark percentage a country needs in any one year to be in the chart.
 const MIN_PERCENTAGE = 0.02;
 // Every color a country can be given, in the order they're handed out: blue, gold, red,
-// cyan, purple and green, the three most unlike each other first, for the most covered
+// green, purple and cyan, the three most unlike each other first, for the most covered
 // countries, and red not first or second, as it reads as a warning. Checked with the
 // dataviz palette validator against the page's background, so every two are easy to tell
-// apart, with color blindness too, and each is light enough to read as text there (4.5:1). The purple and green are a little darker
-// than they'd otherwise be, as that's what keeps them apart from the blue and gold.
-const PIN_COLORS = ["#3b82f6", "#c9a227", "#eb6263", "#22b8cf", "#ad64c5", "#0a971e"];
+// apart, with color blindness too, and each is light enough to read as text there (4.5:1).
+// The purple and green are a little darker than they'd otherwise be, as that's what keeps
+// them apart from the blue and gold.
+const PIN_COLORS = ["#3b82f6", "#c9a227", "#eb6263", "#0a971e", "#ad64c5", "#22b8cf"];
 // How many countries can be picked: one for each color.
 const MAX_PICKED = PIN_COLORS.length;
 // The most countries the visitor can combine as one.

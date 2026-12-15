@@ -517,18 +517,26 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   const tooFewSectionLabel = [`Under ${fewestForAMultiple}`, "deaths"];
 
   // The dot the panel's for: to start with, the one it was for before the choices changed,
-  // or that country's latest, if it has none that year any more, or the most covered in the
-  // last 12 months, or if there are none, any country's, and then the last one hovered.
-  // Undefined if there are no dots.
+  // or that country's latest, if it has none that year any more, or the starting dot (see
+  // startingDotNow), and then the last one hovered. Undefined if there are no dots.
   const latestDotOf = code => dots.findLast(dot => dot.lineCodes.includes(code));
-  const startingDot = mostCoveredLastMonthsDots(dots)[0] ?? dots.at(-1);
-  let panelDot = keptDotNow() ?? startingDot;
+  let panelDot = keptDotNow() ?? startingDotNow();
   // Keep following the line that was followed, if it goes through the dot, or else its first.
   const lineFollowedBefore = keptPanelDot?.line;
   if (panelDot && panelDot.lineCodes.includes(lineFollowedBefore)) followedLine = lineFollowedBefore;
   else if (panelDot) followedLine = panelDot.lineCodes[0];
   // That dot while it's hovered, or its line, or the panel, or else null.
   let hoveredDot = null;
+
+  // The dot the sentence and the panel start on: of the countries with a color, the most
+  // covered in the last 12 months, or if none has a color, the most covered of all, or if
+  // none has a dot then, any country's.
+  function startingDotNow() {
+    const mostCoveredFirst = mostCoveredLastMonthsDots(dots);
+    const hasColor = dot => dot.lineCodes.some(line => pinned.has(line));
+    const mostCoveredWithColor = mostCoveredFirst.find(hasColor);
+    return mostCoveredWithColor ?? mostCoveredFirst[0] ?? dots.at(-1);
+  }
 
   // The dot the panel was for before the choices changed, found again in this drawing:
   // the same country's dot that year. If countries were combined or split since, the dot
@@ -999,6 +1007,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   function letGo() {
     setHovered(null);
     if (!panelDot || isAnyPinned(panelDot.code)) return;
+    const startingDot = startingDotNow();
     if (startingDot === panelDot) return;
     panelDot = startingDot;
     followedLine = startingDot.lineCodes[0];

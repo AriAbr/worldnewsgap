@@ -7,7 +7,7 @@
 // The outlets, benchmark and picked countries in the query string, falling back
 // to all outlets, the default benchmark, and null for countries, which leaves
 // the chart to give its own a color. Picked countries are a comma-separated
-// list, "RUS,GBR", empty for none, without the focus, which always has a color.
+// list, "RUS,GBR", empty for none.
 // Countries shown apart, and countries combined, are lists of groups, "RUS+UKR,KOR+PRK".
 export function choicesFromUrl(queryString, data) {
   const params = new URLSearchParams(queryString);
@@ -99,7 +99,7 @@ function pickedCountriesIn(parameter, data) {
   if (parameter === null) return null;
   const pickedCountries = [];
   for (const code of parameter.split(",")) {
-    const isKnown = code in data.names && code !== data.focus;
+    const isKnown = code in data.names;
     if (isKnown && !pickedCountries.includes(code)) pickedCountries.push(code);
   }
   return pickedCountries;

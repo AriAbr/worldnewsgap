@@ -40,8 +40,8 @@ describe("choicesFromUrl", () => {
     assert.deepEqual(choicesFromUrl("?countries=", data).pickedCountries, []);
   });
 
-  test("leaves out unknown countries, the focus, and repeats", () => {
-    assert.deepEqual(choicesFromUrl("?countries=RUS,XYZ,ISR,RUS,CHN", data).pickedCountries, ["RUS", "CHN"]);
+  test("leaves out unknown countries and repeats", () => {
+    assert.deepEqual(choicesFromUrl("?countries=RUS,XYZ,ISR,RUS,CHN", data).pickedCountries, ["RUS", "ISR", "CHN"]);
   });
 
   test("takes the countries shown apart, in groups of two or more known ones", () => {

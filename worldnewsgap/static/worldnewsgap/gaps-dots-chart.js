@@ -18,7 +18,8 @@
 // it runs straight across.
 //
 // Over the chart, a sentence says what one dot means: "In 2026, Israel got 11× its
-// expected coverage, based on its population, GDP and conflict deaths." It opens on Israel's latest dot, and
+// expected coverage, based on its population, GDP and conflict deaths." It opens on the most
+// covered country's dot in the last 12 months, and
 // then stays on the last dot hovered, so there's always an example of how to read the
 // chart. That dot always has a small label, with its gap, and is bigger, and its year's
 // picked out on the axis.
@@ -32,9 +33,9 @@
 // a button shows them, and opens a panel with every country's name (see
 // drawCountryNames). Hovering a name, or one of the country's dots, grows its dots in
 // every year, white if it has no color, and clicking it gives it a color, which clicking
-// its name again takes away: up to MAX_PICKED countries besides Israel, which always has
-// its own, the first picked making room for one more. It starts with only four, so it's not
-// too much to take in at once (see highlightedColors). A country's dots in back-to-back
+// its name again takes away: up to MAX_PICKED countries, the first picked making room for
+// one more. It starts with the four most covered in the last 12 months, so it's not too
+// much to take in at once (see highlightedColors). A country's dots in back-to-back
 // years are joined by a line under them, faint for the gray, in its color for the rest;
 // a year without a dot leaves a break. Each colored country, and the hovered one, has
 // its name at the end of its line.
@@ -54,7 +55,7 @@
 // if the country has a color or is hovered, each year's figure is there ("↓ 85×"). A button under the chart zooms out to every gap's true size, and
 // back.
 import { track } from "./analytics.js";
-import { axisWidth, BACKGROUND, COLORS, drawArrow, fadeScrollEdges, FOREGROUND, pinnedAxis } from "./chart-common.js";
+import { axisWidth, BACKGROUND, drawArrow, fadeScrollEdges, FOREGROUND, pinnedAxis } from "./chart-common.js";
 import { BENCHMARK_DISPLAY_SETTINGS } from "./benchmark-display-settings.js";
 import { drawingSignal, untilNextDrawing } from "./drawing.js";
 import { LAST_MONTHS, capitalize, percent } from "./formats.js";
@@ -63,18 +64,17 @@ import { membersOf } from "./chart-data.js";
 
 // The coverage or benchmark percentage a country needs in any one year to be in the chart.
 const MIN_PERCENTAGE = 0.02;
-// For the countries other than Israel, in this order: checked with the dataviz palette validator
-// against the page's background, so every two, Israel's color too, are easy to tell apart, and
-// with color blindness, Israel's and the first three, the most there are to start with. Past
-// those, the names at the lines' ends tell them apart.
-const OTHER_HIGHLIGHT_COLORS = ["#22b8cf", "#eb6263", "#c9a227", "#c77ddf", "#0aac23"];
-// Every color a country can be given, in the order they're handed out.
-const PIN_COLORS = [COLORS.focus, ...OTHER_HIGHLIGHT_COLORS];
-// How many countries can be picked: one for each color but Israel's.
-const MAX_PICKED = PIN_COLORS.length - 1;
+// Every color a country can be given, in the order they're handed out: blue, red, gold,
+// purple, green and mint. Checked with the dataviz palette validator against the page's
+// background, so every two are easy to tell apart, with color blindness too, and each is
+// light enough to read as text there (4.5:1).
+const PIN_COLORS = ["#21b3ed", "#f76689", "#d6ab32", "#ad56ff", "#35973a", "#43dd9a"];
+// How many countries can be picked: one for each color.
+const MAX_PICKED = PIN_COLORS.length;
 // The most countries the visitor can combine as one.
 const MAX_COMBINED = MAX_PICKED;
-// How many countries start with one.
+// How many of the last 12 months' dots start with a color. Countries combined in one,
+// as Russia and Ukraine can be, each get a color, so there can be more lines than this.
 const STARTING_COLORS = 4;
 const PINNED_DOT_RADIUS = 4;
 const HOVERED_GRAY_DOT_RADIUS = 4.5;
@@ -288,7 +288,7 @@ let previousPicture = null;
 const MOVE_MS = 500;
 
 // years: from measuresByYear in chart-data.js, the last of them the last 12 months.
-// pickedCountries: the codes of the countries the visitor's given a color, besides the focus,
+// pickedCountries: the codes of the countries the visitor's given a color,
 // or null until they have, to start with the chart's own (see highlightedColors).
 // pickCountries: called with them whenever the visitor changes them.
 // combining: the groups of countries the visitor has shown apart, shownApart, and
@@ -429,7 +429,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
     if (isCombiningChange) {
       pinned = carriedOverColors(startingColors, inChart, lineOf);
     } else {
-      pinned = highlightedColors(dots, focus, startingColors);
+      pinned = highlightedColors(dots, startingColors);
     }
     startingColors = pinned;
     isCombiningChange = false;
@@ -439,13 +439,11 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
     pickedColors = pickedCountryColors(pickedLines, pickedColors);
     pinned = new Map([...pickedColors].filter(([line]) => inChart.has(line)));
   }
-  if (inChart.has(focus.code)) pinned.set(focus.code, COLORS.focus);
   // Combined countries get their colors together (see togglePinned): when one has a color,
   // so do the countries it's combined with, while there are colors left.
   for (const line of [...pinned.keys()]) {
     for (const partner of partnerLinesOf(line)) {
       if (pinned.has(partner)) continue;
-      if (pinned.size > MAX_PICKED) break;
       const usedColors = new Set(pinned.values());
       const freeColor = PIN_COLORS.find(color => !usedColors.has(color));
       if (!freeColor) break;
@@ -511,11 +509,12 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   const tooFewSectionLabel = [`Under ${fewestForAMultiple}`, "deaths"];
 
   // The dot the panel's for: to start with, the one it was for before the choices changed,
-  // or that country's latest, if it has none that year any more, or Israel's latest, or if
-  // that isn't in the chart, any country's, and then the last one hovered. Undefined if there
-  // are no dots.
+  // or that country's latest, if it has none that year any more, or the most covered in the
+  // last 12 months, or if there are none, any country's, and then the last one hovered.
+  // Undefined if there are no dots.
   const latestDotOf = code => dots.findLast(dot => dot.lineCodes.includes(code));
-  let panelDot = keptDotNow() ?? latestDotOf(focus.code) ?? dots.at(-1);
+  const startingDot = mostCoveredLastMonthsDots(dots)[0] ?? dots.at(-1);
+  let panelDot = keptDotNow() ?? startingDot;
   // Keep following the line that was followed, if it goes through the dot, or else its first.
   const lineFollowedBefore = keptPanelDot?.line;
   if (panelDot && panelDot.lineCodes.includes(lineFollowedBefore)) followedLine = lineFollowedBefore;
@@ -707,7 +706,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   let stopPicking = () => {};
   // What says which are picked, and the button to combine them (see combinePicker).
   let pickingElements = null;
-  const nameButtons = drawCountryNames(countriesInChart, names, focus, {
+  const nameButtons = drawCountryNames(countriesInChart, names, {
     onClick: (event, code) => {
       if (combinePicks !== null) {
         pickToCombine(code);
@@ -986,12 +985,11 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   }
 
   // Nothing's hovered, and the sentence and the panel, if they're about a country without a
-  // color, white only while it's looked at, go back to Israel's latest, as on the page's first
-  // drawing.
+  // color, white only while it's looked at, go back to the dot they started on, as on the
+  // page's first drawing.
   function letGo() {
     setHovered(null);
     if (!panelDot || isAnyPinned(panelDot.code)) return;
-    const startingDot = latestDotOf(focus.code) ?? dots.at(-1);
     if (startingDot === panelDot) return;
     panelDot = startingDot;
     followedLine = startingDot.lineCodes[0];
@@ -1434,7 +1432,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   // Combines the countries picked, in color, to see them combined: one color, as theirs is
   // one line.
   function combinePicked() {
-    const pickedLines = [...pinned.keys()].filter(line => line !== focus.code);
+    const pickedLines = [...pinned.keys()];
     const pickedCountries = new Set([...pickedLines.flatMap(membersOf), ...combinePicks]);
     pickCountries([...pickedCountries]);
     groupToRefocus = [...combinePicks].sort().join("+");
@@ -1750,9 +1748,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
   // A country and those it's combined with in any year all get a color, or with one each
   // already, all lose it.
   function togglePinned(code) {
-    // Israel always has its color.
-    const partners = partnerLinesOf(code).filter(partner => partner !== focus.code);
-    if (partners.length === 0) return;
+    const partners = partnerLinesOf(code);
     if (partners.every(partner => pinned.has(partner))) {
       for (const partner of partners) pinned.delete(partner);
       track("country_unpick", { country: code });
@@ -1762,7 +1758,7 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
     }
     pickedColors = new Map(pinned);
     // The countries on the lines picked: "CHN+RUS" is China and Russia.
-    const pickedLines = [...pinned.keys()].filter(line => line !== focus.code);
+    const pickedLines = [...pinned.keys()];
     pickCountries(pickedLines.flatMap(membersOf));
     placeDots(dots, shownEdge, pinned, sectionHeight);
     showPinned();
@@ -1778,9 +1774,9 @@ export function drawGapsDotsChart({ years, names, benchmarkDisplaySettings, focu
       if (pinned.has(code)) continue;
       // Past the most there can be, the one picked first makes room, but not for another
       // of these.
-      const picked = [...pinned.keys()].filter(pinnedCode => pinnedCode !== focus.code);
+      const picked = [...pinned.keys()];
       if (picked.length >= MAX_PICKED) pinned.delete(picked.find(pinnedCode => !toPin.includes(pinnedCode)));
-      const used = new Set([COLORS.focus, ...pinned.values()]);
+      const used = new Set(pinned.values());
       pinned.set(code, PIN_COLORS.find(color => !used.has(color)));
     }
   }
@@ -1945,30 +1941,29 @@ function rememberScrollFromEnd(scrollArea) {
   scrolledFromEnd = furthestScroll - scrollArea.scrollLeft;
 }
 
-// The countries starting with a color, by code, with their colors: Israel, which the
-// sentence and the panel open on, and then the most
-// covered over the years, up to STARTING_COLORS of them: countries people know from the
-// news, picked without regard to their gaps. One that had a color before keeps it, and the
-// rest get the ones left, so a country's color doesn't change with the outlets.
-function highlightedColors(dots, focus, colorsBefore) {
-  const inChart = new Set(dots.flatMap(dot => dot.lineCodes));
+// The countries starting with a color, by code, with their colors: those of the
+// STARTING_COLORS most covered dots in the last 12 months, countries people know from the
+// news now, picked without regard to their gaps. Countries combined in one dot, as Russia
+// and Ukraine can be, count as one, and each gets a color. One that had a color before
+// keeps it, and the rest get the ones left, so a country's color doesn't change with the
+// outlets.
+function highlightedColors(dots, colorsBefore) {
+  const mostCoveredDots = mostCoveredLastMonthsDots(dots).slice(0, STARTING_COLORS);
+  const lines = mostCoveredDots.flatMap(dot => dot.lineCodes);
+  const keptColors = new Set(lines.map(line => colorsBefore.get(line)));
+  const freeColors = PIN_COLORS.filter(color => !keptColors.has(color));
   const colors = new Map();
-  if (inChart.has(focus.code)) colors.set(focus.code, COLORS.focus);
-  const totalCoverage = new Map();
-  // Each line's coverage. In the years countries are combined, their shared dot's coverage
-  // counts for each of them, so those years don't leave them out.
-  for (const dot of dots) {
-    for (const line of dot.lineCodes) {
-      if (colors.has(line)) continue;
-      totalCoverage.set(line, (totalCoverage.get(line) ?? 0) + dot.mentionsPercentage);
-    }
+  for (const line of lines) {
+    const color = colorsBefore.get(line) ?? freeColors.shift();
+    if (color) colors.set(line, color);
   }
-  const mostCoveredFirst = [...totalCoverage.keys()].sort((a, b) => totalCoverage.get(b) - totalCoverage.get(a));
-  const mostCovered = mostCoveredFirst.slice(0, STARTING_COLORS - colors.size);
-  const keptColors = new Set(mostCovered.map(code => colorsBefore.get(code)));
-  const freeColors = OTHER_HIGHLIGHT_COLORS.filter(color => !keptColors.has(color));
-  for (const code of mostCovered) colors.set(code, colorsBefore.get(code) ?? freeColors.shift());
   return colors;
+}
+
+// The last 12 months' dots, the most covered first.
+function mostCoveredLastMonthsDots(dots) {
+  const lastMonthsDots = dots.filter(dot => dot.isLastMonths);
+  return lastMonthsDots.sort((a, b) => b.mentionsPercentage - a.mentionsPercentage);
 }
 
 // The colors before, on the lines now: a line that's gone, as its countries were combined or
@@ -1997,7 +1992,7 @@ function carriedOverColors(colorsBefore, inChart, lineOf) {
 function pickedCountryColors(pickedCountries, colorsBefore) {
   const picked = pickedCountries.slice(-MAX_PICKED);
   const keptColors = new Map(picked.filter(code => colorsBefore.has(code)).map(code => [code, colorsBefore.get(code)]));
-  const freeColors = OTHER_HIGHLIGHT_COLORS.filter(color => ![...keptColors.values()].includes(color));
+  const freeColors = PIN_COLORS.filter(color => ![...keptColors.values()].includes(color));
   const colors = new Map();
   for (const code of picked) colors.set(code, keptColors.get(code) ?? freeColors.shift());
   return colors;
@@ -2092,20 +2087,15 @@ function yearInSentence(dot) {
   return dot.isLastMonths ? "the last 12 months" : dot.year;
 }
 
-// The names of the countries to compare Israel against, in the panel over the chart, in
-// alphabetical order, each a button. Israel, always in color, isn't one to pick. Returns
-// each button, by code.
-function drawCountryNames(codes, names, focus, { onClick }) {
+// The names of the countries to compare, in the panel over the chart, in alphabetical
+// order, each a button. Returns each button, by code.
+function drawCountryNames(codes, names, { onClick }) {
   const heading = document.createElement("h3");
-  const focusName = document.createElement("strong");
-  focusName.textContent = focus.name;
-  focusName.style.color = COLORS.focus;
-  heading.append(`Select up to ${MAX_PICKED} countries to compare against `, focusName);
+  heading.append(`Select up to ${MAX_PICKED} countries to compare`);
   const list = document.createElement("ul");
   const buttons = new Map();
   const nameOf = code => names[code] ?? code;
-  const otherCodes = [...codes].filter(code => code !== focus.code);
-  for (const code of otherCodes.sort((a, b) => nameOf(a).localeCompare(nameOf(b)))) {
+  for (const code of [...codes].sort((a, b) => nameOf(a).localeCompare(nameOf(b)))) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "country-name";

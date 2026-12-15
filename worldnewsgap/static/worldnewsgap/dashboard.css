@@ -1,8 +1,7 @@
 /* Dark only, whatever the device's setting, until light mode gets its own
    design. color-scheme makes native controls and scrollbars dark too.
-   --focus is Israel's color in the charts, light enough to read as text on
-   the background (4.75:1). --warning is amber, for the page's own errors. */
-:root { color-scheme: dark; --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --prose: #d6d3d1; --border: #44403c; --focus: #3b82f6; --warning: #f59e0b; }
+   --warning is amber, for the page's own errors. */
+:root { color-scheme: dark; --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --prose: #d6d3d1; --border: #44403c; --warning: #f59e0b; }
 /* The arrow on each control that opens a list: the countries, the benchmark
    and the outlets, and the calculation's button. A background, so its color
    is --muted written out. */

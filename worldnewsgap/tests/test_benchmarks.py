@@ -162,30 +162,30 @@ def describe_latest_figures():
         assert benchmarks.latest_figures("population", {}) == {}
 
 
-def describe_world_bank_year_for():
+def describe_year_or_newest():
     """Tests for which year's population or GDP a year uses"""
 
     def test_is_the_year_itself():
-        assert benchmarks.world_bank_year_for({"2024": {}, "2025": {}}, "2024") == "2024"
+        assert benchmarks.year_or_newest({"2024": {}, "2025": {}}, "2024") == "2024"
 
     def test_is_the_newest_for_a_year_the_world_bank_has_none_for():
-        assert benchmarks.world_bank_year_for({"2024": {}, "2025": {}}, "2026") == "2025"
+        assert benchmarks.year_or_newest({"2024": {}, "2025": {}}, "2026") == "2025"
 
 
-def describe_conflict_deaths_months_for():
+def describe_months_summed_for():
     """Tests for which months a month's conflict deaths are summed over"""
 
     def test_are_the_12_months_up_to_and_including_it():
         history = {"countries": [], "months": dict.fromkeys(months_between("2025-01", "2026-08"), {})}
 
-        months = benchmarks.conflict_deaths_months_for(history, "2026-03")
+        months = benchmarks.months_summed_for(history, "2026-03")
 
         assert months == months_between("2025-04", "2026-03")
 
     def test_are_ucdps_newest_12_for_a_month_it_has_no_data_for_yet():
         history = {"countries": [], "months": dict.fromkeys(months_between("2025-01", "2026-08"), {})}
 
-        months = benchmarks.conflict_deaths_months_for(history, "2026-10")
+        months = benchmarks.months_summed_for(history, "2026-10")
 
         assert months == months_between("2025-09", "2026-08")
 

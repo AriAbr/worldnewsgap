@@ -118,32 +118,33 @@ def latest_figures(benchmark, history):
         return {}
     if benchmark == "conflict_deaths":
         latest_month_with_data = list(history["months"])[-1]
-        return conflict_deaths_over(history, conflict_deaths_months_for(history, latest_month_with_data))
+        return sum_over_months(history, months_summed_for(history, latest_month_with_data))
     return history[max(history)]
 
 
-def world_bank_year_for(history, year):
-    """The year of a population or GDP history to use for a year ("YYYY"): that
-    year, or the newest the World Bank has, if it has none that recent."""
+def year_or_newest(history, year):
+    """The year of a yearly history, like population's, to use for a year
+    ("YYYY"): that year, or the history's newest, if it has none that recent."""
     return min(year, max(history))
 
 
-def conflict_deaths_months_for(history, month):
-    """The `MONTHS_SUMMED` months a month's conflict deaths are summed over: the
-    ones up to and including it, or UCDP's newest, if it has no data for the
-    month yet."""
+def months_summed_for(history, month):
+    """The `MONTHS_SUMMED` months of a monthly history, like conflict deaths',
+    summed for a month: the ones up to and including it, or the history's
+    newest, if it has no data for the month yet."""
     months = list(history["months"])
     end = months.index(min(month, months[-1]))
     return months[max(0, end - MONTHS_SUMMED + 1) : end + 1]
 
 
-def conflict_deaths_over(history, months):
-    """Map ISO3 -> deaths over the given months, 0 for a country with none."""
-    deaths = dict.fromkeys(history["countries"], 0)
+def sum_over_months(history, months):
+    """Map ISO3 -> a monthly history's figures, like conflict deaths', summed
+    over the given months, 0 for a country with none."""
+    sum_by_country = dict.fromkeys(history["countries"], 0)
     for month in months:
-        for code, month_deaths in history["months"][month].items():
-            deaths[code] += month_deaths
-    return deaths
+        for code, month_figure in history["months"][month].items():
+            sum_by_country[code] += month_figure
+    return sum_by_country
 
 
 def cache_path(benchmark):

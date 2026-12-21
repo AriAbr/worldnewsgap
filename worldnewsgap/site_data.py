@@ -150,16 +150,16 @@ def year_benchmark_figures(year):
     year, and the conflict deaths over its 12 months (or UCDP's latest 12, for a
     year it doesn't have to the end yet)."""
     population_history = benchmarks.load_history("population")
-    population_year = benchmarks.world_bank_year_for(population_history, year)
+    population_year = benchmarks.year_or_newest(population_history, year)
     gdp_history = benchmarks.load_history("gdp")
-    gdp_year = benchmarks.world_bank_year_for(gdp_history, year)
+    gdp_year = benchmarks.year_or_newest(gdp_history, year)
     deaths_history = benchmarks.load_history("conflict_deaths")
-    deaths_months = benchmarks.conflict_deaths_months_for(deaths_history, f"{year}-12")
+    deaths_months = benchmarks.months_summed_for(deaths_history, f"{year}-12")
     return {
         "population": with_merged_israel_figures(population_history[population_year]),
         "gdp": with_merged_israel_figures(gdp_history[gdp_year]),
         "conflict_deaths": with_merged_israel_figures(
-            benchmarks.conflict_deaths_over(deaths_history, deaths_months)
+            benchmarks.sum_over_months(deaths_history, deaths_months)
         ),
     }
 
